@@ -312,6 +312,9 @@ dependencies {
     // The SDK template ships an ExampleTest and no junit, so testCivDebugUnitTest
     // could not compile until this line.
     testImplementation 'junit:junit:4.13.2'
+    // android.jar's org.json is stubs that throw in a unit test; the tests that read a
+    // saved filter and a feed alert need the real one (ops #2157). Test only.
+    testImplementation 'org.json:json:20240303'
 }
 
 configurations.all {
