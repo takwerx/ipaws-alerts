@@ -13,6 +13,7 @@ import com.atakmap.android.ipaws.data.Geo;
 import com.atakmap.android.ipaws.data.GeoJson;
 import com.atakmap.android.ipaws.data.MainThread;
 import com.atakmap.android.ipaws.data.NwsSource;
+import com.atakmap.android.ipaws.data.WhenView;
 import com.atakmap.android.ipaws.data.ZoneCache;
 import com.atakmap.android.ipaws.net.Http;
 import com.atakmap.android.maps.MapView;
@@ -689,6 +690,10 @@ public class AlertManager {
         }
         final List<AlertOverlay.Drawn> drawn = new ArrayList<>();
         final List<Alert> kept = new ArrayList<>();
+        // What the filter keeps before the When setting. Notifications read this one,
+        // so picking a later time can never silence or add a notification.
+        final List<Alert> keptAnyTime = new ArrayList<>();
+        final long viewAt = WhenView.clean(filter.viewAt, System.currentTimeMillis());
         final Set<String> missing = new LinkedHashSet<>();
         final List<Geometry> selectedCounties = countyShapes(missing);
         final Set<String> onMap = new LinkedHashSet<>();
@@ -751,6 +756,9 @@ public class AlertManager {
 
             if (!countyAccepts(a, g, selectedCounties))
                 continue;
+            keptAnyTime.add(a);
+            if (!a.activeAt(viewAt))
+                continue;
             kept.add(a);
 
             if (g == null) {
@@ -790,7 +798,7 @@ public class AlertManager {
             alerts = kept;
             mapKey = key;
         }
-        announce(current, kept);
+        announce(current, keptAnyTime);
         // Written whether or not the map is on: All OFF hides the layer, it does not
         // empty it, so All ON shows the current picture the moment it is tapped.
         // Only what this rebuild used is kept for the next.
@@ -1274,6 +1282,22 @@ public class AlertManager {
      * for twenty minutes looks exactly like one that has.
      */
     public String statusLine() {
+        final String base = baseStatusLine();
+        final long at = WhenView.clean(filter.viewAt, System.currentTimeMillis());
+        if (at == WhenView.NOW || filter.selectsNothing() || lastGoodAt == 0)
+            return base;
+        // Said every time, because NWS lists an alert shortly before it starts: a far
+        // date that shows little is the feed's limit, and must not read as clear skies.
+        final int shown;
+        synchronized (this) {
+            shown = alerts.size();
+        }
+        return base + "\nWhen: " + WhenView.label(at) + ". " + (shown == 0
+                ? "No alert issued so far applies then. " : "")
+                + "Shows only alerts NWS has already issued.";
+    }
+
+    private String baseStatusLine() {
         // Nothing picked: there is nothing to wait for, so say what to do instead.
         if (filter.selectsNothing()) {
             if (homeLookup == HOME_ASKING)
