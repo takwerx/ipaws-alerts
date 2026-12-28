@@ -55,6 +55,10 @@ originators and requires a signed agreement with FEMA.
 _________________________________________________________________
 STATUS
 
+Next (not released): a **When** setting to look at the alerts that apply at a later
+date and time. It shows only alerts NWS has already issued, and says so on screen.
+(takwerx/ipaws-alerts#4)
+
 Version 0.7: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
 The same plugin as 0.6; nothing else changed.
 

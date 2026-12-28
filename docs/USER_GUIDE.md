@@ -117,6 +117,22 @@ the map.
 
 ![Severity](screenshots/13_severity.png)
 
+### When
+
+**When: Now** is the default. Tap it to look at a later date and time: in 6, 12,
+24, 48 or 72 hours, or any date and time you pick. The list and the map then show
+the alerts that apply at that time.
+
+It shows only alerts the National Weather Service has **already issued**. NWS
+lists an alert shortly before it starts (checked on Dec 20, 2026: the farthest
+start was four days ahead), so a far date shows little. That is the feed, not a
+clear forecast. The top line says so whenever a time is set.
+
+- An alert with no end time stays in the list from its start on. Its row says so.
+- An alert with no start time is always shown. Its row says so.
+- The time you pick does not change notifications. They follow the alerts now.
+- A time that has passed goes back to **Now**.
+
 ### Colors and the map key
 
 Each alert type is drawn in the National Weather Service's own color for it —
@@ -187,6 +203,8 @@ stale map looks exactly like a current one.
 - **shown at the state's center** — an alert whose area could not be found is a
   dot in the middle of its state.
 - **map off**, or **zoom in to see alerts on the map**.
+- **When: <date and time> … Shows only alerts NWS has already issued** — you set a
+  later time. **No alert issued so far applies then** means the feed holds none yet.
 
 ## 8. What it does not do
 
